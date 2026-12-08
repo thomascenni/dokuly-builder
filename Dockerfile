@@ -48,23 +48,11 @@ COPY --from=frontend-builder /src/dokuly/frontend/static /dokuly_image/dokuly/fr
 
 WORKDIR /dokuly_image/dokuly
 
-# Provide dummy build-time env vars and an empty .env so settings.py loads without a live DB
-RUN touch /dokuly_image/.env /dokuly_image/dokuly/.env && \
-    SECRET_KEY=build-placeholder \
-    DJANGO_SECRET_KEY=build-placeholder \
-    DEBUG=False \
-    ALLOWED_HOSTS=localhost \
-    POSTGRES_DB=build \
-    POSTGRES_USER=build \
-    POSTGRES_PASSWORD=build \
-    POSTGRES_HOST=localhost \
-    DB_NAME=build \
-    DB_USER=build \
-    DB_PASSWORD=build \
-    DB_HOST=localhost \
-    python manage.py collectstatic --noinput && \
-    rm -f /dokuly_image/.env /dokuly_image/dokuly/.env
+# Create entrypoint script to collect static files at runtime with real env vars
+RUN printf '#!/bin/sh\nset -e\npython manage.py collectstatic --noinput\nexec "$@"\n' > /entrypoint.sh && \
+    chmod +x /entrypoint.sh
 
 EXPOSE 8000
 
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["gunicorn", "dokuly.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
