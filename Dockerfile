@@ -42,35 +42,49 @@ RUN pip install --no-cache-dir -r /dokuly_image/requirements.txt gunicorn whiten
 
 # Copy the Dokuly backend source code
 COPY dokuly-src/dokuly /dokuly_image/dokuly
-RUN printf '\nimport os\nDEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "1", "yes")\n' >> /dokuly_image/dokuly/dokuly/settings.py
 
 # Copy compiled frontend assets from Stage 1
 COPY --from=frontend-builder /src/dokuly/frontend/static /dokuly_image/dokuly/frontend/static
 
+# Respect DEBUG env var even when DJANGO_LOCAL_SERVER=1 and enable WhiteNoise to serve static files when DEBUG=False
+RUN printf '\nimport os\nDEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "1", "yes")\nif "whitenoise.middleware.WhiteNoiseMiddleware" not in MIDDLEWARE:\n    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")\n' >> /dokuly_image/dokuly/dokuly/settings.py
+
 WORKDIR /dokuly_image/dokuly
 
-# Create entrypoint script to collect static files, migrate, and seed initial Organization + Superuser + Profile
+# Create idempotent entrypoint script (no error logs on container restarts)
 RUN cat <<'EOF' > /entrypoint.sh
 #!/bin/sh
 set -e
 python manage.py collectstatic --noinput
 python manage.py migrate --noinput
 if [ -n "$DJANGO_SUPERUSER_USERNAME" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
-  python manage.py createsuperuser --noinput --email "${DJANGO_SUPERUSER_EMAIL:-admin@example.com}" || true
   python manage.py shell <<PYEOF
 import os
 from django.contrib.auth import get_user_model
 from profiles.models import Profile
 from organizations.models import Organization
 
+User = get_user_model()
+username = os.environ["DJANGO_SUPERUSER_USERNAME"]
+password = os.environ["DJANGO_SUPERUSER_PASSWORD"]
+email = os.environ.get("DJANGO_SUPERUSER_EMAIL", "admin@example.com")
+
 org = Organization.objects.first()
 if not org:
     org = Organization.objects.create(name=os.environ.get("DOKULY_ORG_NAME", "Default Organization"))
 
-u = get_user_model().objects.get(username=os.environ["DJANGO_SUPERUSER_USERNAME"])
+u, created = User.objects.get_or_create(
+    username=username,
+    defaults={"email": email, "is_staff": True, "is_superuser": True}
+)
+if created:
+    u.set_password(password)
+    u.save()
+    print(f"Superuser '{username}' created.")
+
 p, _ = Profile.objects.get_or_create(
     user=u,
-    defaults={"role": "Owner", "first_name": u.username, "last_name": "Admin"}
+    defaults={"role": "Owner", "first_name": username, "last_name": "Admin"}
 )
 if p.organization_id != org.id:
     p.organization_id = org.id
