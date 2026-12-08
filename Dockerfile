@@ -42,6 +42,7 @@ RUN pip install --no-cache-dir -r /dokuly_image/requirements.txt gunicorn whiten
 
 # Copy the Dokuly backend source code
 COPY dokuly-src/dokuly /dokuly_image/dokuly
+RUN printf '\nimport os\nDEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "1", "yes")\n' >> /dokuly_image/dokuly/dokuly/settings.py
 
 # Copy compiled frontend assets from Stage 1
 COPY --from=frontend-builder /src/dokuly/frontend/static /dokuly_image/dokuly/frontend/static
