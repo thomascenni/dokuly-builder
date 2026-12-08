@@ -48,16 +48,37 @@ COPY --from=frontend-builder /src/dokuly/frontend/static /dokuly_image/dokuly/fr
 
 WORKDIR /dokuly_image/dokuly
 
-# Create entrypoint script to collect static files, run migrations, and seed superuser at startup
-RUN printf '#!/bin/sh\n\
-set -e\n\
-python manage.py collectstatic --noinput\n\
-python manage.py migrate --noinput\n\
-if [ -n "$DJANGO_SUPERUSER_USERNAME" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then\n\
-  python manage.py createsuperuser --noinput --email "${DJANGO_SUPERUSER_EMAIL:-admin@example.com}" || true\n\
-fi\n\
-exec "$@"\n' > /entrypoint.sh && \
-    chmod +x /entrypoint.sh
+# Create entrypoint script to collect static files, migrate, and seed initial Organization + Superuser + Profile
+RUN cat <<'EOF' > /entrypoint.sh
+#!/bin/sh
+set -e
+python manage.py collectstatic --noinput
+python manage.py migrate --noinput
+if [ -n "$DJANGO_SUPERUSER_USERNAME" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
+  python manage.py createsuperuser --noinput --email "${DJANGO_SUPERUSER_EMAIL:-admin@example.com}" || true
+  python manage.py shell <<PYEOF
+import os
+from django.contrib.auth import get_user_model
+from profiles.models import Profile
+from organizations.models import Organization
+
+org, _ = Organization.objects.get_or_create(
+    id=1,
+    defaults={"name": os.environ.get("DOKULY_ORG_NAME", "Default Organization")}
+)
+u = get_user_model().objects.get(username=os.environ["DJANGO_SUPERUSER_USERNAME"])
+p, _ = Profile.objects.get_or_create(
+    user=u,
+    defaults={"role": "Owner", "first_name": u.username, "last_name": "Admin"}
+)
+if not p.organization_id:
+    p.organization_id = org.id
+    p.save()
+PYEOF
+fi
+exec "$@"
+EOF
+RUN chmod +x /entrypoint.sh
 
 EXPOSE 8000
 

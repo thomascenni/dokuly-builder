@@ -22,6 +22,10 @@ POSTGRES_PASSWORD=$(openssl rand -hex 16)
 ALLOWED_HOSTS=localhost,127.0.0.1
 DJANGO_LOCAL_SERVER=1
 DOKULY_PORT=8080
+# Optional: Auto-create initial superuser on startup
+DJANGO_SUPERUSER_USERNAME=admin
+DJANGO_SUPERUSER_PASSWORD=changeme
+DJANGO_SUPERUSER_EMAIL=admin@example.com
 EOF
 ```
 
@@ -39,15 +43,7 @@ EOF
 
 ---
 
-### 2. Run Database Migrations (First Launch)
-
-Initialize the PostgreSQL database schema before starting the application:
-
-```bash
-docker compose run --rm dokuly python manage.py migrate
-```
-
-### 3. Start Dokuly
+### 2. Start Dokuly
 
 Launch the containers in the background:
 
