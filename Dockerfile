@@ -17,7 +17,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /dokuly_image
 
-# Install system dependencies directly without using the host script
+# Install system dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         build-essential \
@@ -48,8 +48,22 @@ COPY --from=frontend-builder /src/dokuly/frontend/static /dokuly_image/dokuly/fr
 
 WORKDIR /dokuly_image/dokuly
 
-# Collect all static assets
-RUN SECRET_KEY=build-placeholder python manage.py collectstatic --noinput
+# Provide dummy build-time env vars and an empty .env so settings.py loads without a live DB
+RUN touch /dokuly_image/.env /dokuly_image/dokuly/.env && \
+    SECRET_KEY=build-placeholder \
+    DJANGO_SECRET_KEY=build-placeholder \
+    DEBUG=False \
+    ALLOWED_HOSTS=localhost \
+    POSTGRES_DB=build \
+    POSTGRES_USER=build \
+    POSTGRES_PASSWORD=build \
+    POSTGRES_HOST=localhost \
+    DB_NAME=build \
+    DB_USER=build \
+    DB_PASSWORD=build \
+    DB_HOST=localhost \
+    python manage.py collectstatic --noinput && \
+    rm -f /dokuly_image/.env /dokuly_image/dokuly/.env
 
 EXPOSE 8000
 
