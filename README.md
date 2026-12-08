@@ -22,7 +22,7 @@ POSTGRES_DB=dokuly
 POSTGRES_USER=dokuly
 POSTGRES_PASSWORD=\$(openssl rand -base64 24 | tr -d '\n')
 ALLOWED_HOSTS=localhost,127.0.0.1
-LOCAL_SERVER=True
+DJANGO_LOCAL_SERVER=1
 EOF
 ```
 
