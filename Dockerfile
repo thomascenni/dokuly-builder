@@ -49,6 +49,9 @@ COPY --from=frontend-builder /src/dokuly/frontend/static /dokuly_image/dokuly/fr
 # Respect DEBUG env var even when DJANGO_LOCAL_SERVER=1 and enable WhiteNoise to serve static files when DEBUG=False
 RUN printf '\nimport os\nDEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "1", "yes")\nif "whitenoise.middleware.WhiteNoiseMiddleware" not in MIDDLEWARE:\n    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")\n' >> /dokuly_image/dokuly/dokuly/settings.py
 
+# Allow standalone container to serve uploaded media files at settings.MEDIA_URL even when DEBUG=False
+RUN printf '\nfrom django.conf import settings\nfrom django.urls import re_path\nfrom django.views.static import serve\nmedia_prefix = settings.MEDIA_URL.lstrip("/")\nurlpatterns += [re_path(rf"^{media_prefix}(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})]\n' >> /dokuly_image/dokuly/dokuly/urls.py
+
 WORKDIR /dokuly_image/dokuly
 
 # Create idempotent entrypoint script (no error logs on container restarts)

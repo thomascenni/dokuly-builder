@@ -32,8 +32,8 @@ services:
       DB_HOST: db
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
     volumes:
-      - dokuly_media:/dokuly_image/dokuly/media
-      - dokuly_static:/dokuly_image/dokuly/static
+      - dokuly_media:/dokuly_image/media
+      - dokuly_static:/dokuly_image/dokuly/staticfiles
 
 volumes:
   postgres_data:
