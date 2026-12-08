@@ -3,9 +3,9 @@ services:
     image: postgres:15-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-dokuly}
-      POSTGRES_USER: ${POSTGRES_USER:-dokuly}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: DokulyOSS
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -27,9 +27,7 @@ services:
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
       DJANGO_LOCAL_SERVER: ${DJANGO_LOCAL_SERVER:-1}
-      POSTGRES_DB: ${POSTGRES_DB:-dokuly}
-      POSTGRES_USER: ${POSTGRES_USER:-dokuly}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      self_host_db_key: ${POSTGRES_PASSWORD}
       POSTGRES_HOST: db
       DB_HOST: db
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
