@@ -48,8 +48,15 @@ COPY --from=frontend-builder /src/dokuly/frontend/static /dokuly_image/dokuly/fr
 
 WORKDIR /dokuly_image/dokuly
 
-# Create entrypoint script to collect static files at runtime with real env vars
-RUN printf '#!/bin/sh\nset -e\npython manage.py collectstatic --noinput\nexec "$@"\n' > /entrypoint.sh && \
+# Create entrypoint script to collect static files, run migrations, and seed superuser at startup
+RUN printf '#!/bin/sh\n\
+set -e\n\
+python manage.py collectstatic --noinput\n\
+python manage.py migrate --noinput\n\
+if [ -n "$DJANGO_SUPERUSER_USERNAME" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then\n\
+  python manage.py createsuperuser --noinput --email "${DJANGO_SUPERUSER_EMAIL:-admin@example.com}" || true\n\
+fi\n\
+exec "$@"\n' > /entrypoint.sh && \
     chmod +x /entrypoint.sh
 
 EXPOSE 8000
