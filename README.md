@@ -17,12 +17,11 @@ Run the following command in your terminal to generate `.env` automatically:
 
 ```bash
 cat <<EOF > .env
-DJANGO_SECRET_KEY=\$(openssl rand -base64 48 | tr -d '\n')
-POSTGRES_DB=DokulyOSS
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=\$(openssl rand -base64 24 | tr -d '\n')
+DJANGO_SECRET_KEY=$(openssl rand -hex 32)
+POSTGRES_PASSWORD=$(openssl rand -hex 16)
 ALLOWED_HOSTS=localhost,127.0.0.1
 DJANGO_LOCAL_SERVER=1
+DOKULY_PORT=8080
 EOF
 ```
 
