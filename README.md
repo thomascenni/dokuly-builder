@@ -51,7 +51,7 @@ Launch the containers in the background:
 docker compose up -d
 ```
 
-Dokuly will be available at `http://localhost:8000` (or behind your external reverse proxy).
+Dokuly will be available at `http://localhost:8080` (or behind your external reverse proxy).
 
 ---
 
@@ -61,6 +61,5 @@ Dokuly will be available at `http://localhost:8000` (or behind your external rev
 2. Pull the updated image and apply any new database migrations:
    ```bash
    docker compose pull
-   docker compose run --rm dokuly python manage.py migrate
    docker compose up -d
    ```
