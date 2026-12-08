@@ -62,16 +62,16 @@ from django.contrib.auth import get_user_model
 from profiles.models import Profile
 from organizations.models import Organization
 
-org, _ = Organization.objects.get_or_create(
-    id=1,
-    defaults={"name": os.environ.get("DOKULY_ORG_NAME", "Default Organization")}
-)
+org = Organization.objects.first()
+if not org:
+    org = Organization.objects.create(name=os.environ.get("DOKULY_ORG_NAME", "Default Organization"))
+
 u = get_user_model().objects.get(username=os.environ["DJANGO_SUPERUSER_USERNAME"])
 p, _ = Profile.objects.get_or_create(
     user=u,
     defaults={"role": "Owner", "first_name": u.username, "last_name": "Admin"}
 )
-if not p.organization_id:
+if p.organization_id != org.id:
     p.organization_id = org.id
     p.save()
 PYEOF
