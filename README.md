@@ -18,8 +18,8 @@ Run the following command in your terminal to generate `.env` automatically:
 ```bash
 cat <<EOF > .env
 DJANGO_SECRET_KEY=\$(openssl rand -base64 48 | tr -d '\n')
-POSTGRES_DB=dokuly
-POSTGRES_USER=dokuly
+POSTGRES_DB=DokulyOSS
+POSTGRES_USER=postgres
 POSTGRES_PASSWORD=\$(openssl rand -base64 24 | tr -d '\n')
 ALLOWED_HOSTS=localhost,127.0.0.1
 DJANGO_LOCAL_SERVER=1
