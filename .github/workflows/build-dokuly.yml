@@ -1,0 +1,65 @@
+name: Build Standalone Dokuly Image
+
+on:
+  workflow_dispatch: # Allows manual runs from the GitHub Actions tab
+    inputs:
+      dokuly_ref:
+        description: 'Branch, tag, or commit SHA from Dokuly-PLM/dokuly'
+        required: false
+        default: 'master'
+  schedule:
+    # Optional: Automatically check and rebuild once a week (Mondays at 03:00 UTC)
+    - cron: '0 3 * * 1'
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository_owner }}/dokuly
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout builder repo
+        uses: actions/checkout@v4
+
+      - name: Clone upstream Dokuly source
+        uses: actions/checkout@v4
+        with:
+          repository: Dokuly-PLM/dokuly
+          ref: ${{ github.event.inputs.dokuly_ref || 'master' }}
+          path: dokuly-src
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata (tags/labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ github.event.inputs.dokuly_ref || 'master' }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Cache layers on GitHub Actions to dramatically speed up future builds
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
