@@ -9,7 +9,7 @@ COPY dokuly-src/ ./
 RUN bun run build
 
 # Stage 2: Build the Backend + Final Runtime Image
-FROM python:3.12-slim-bookworm
+FROM python:3.11-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -38,8 +38,7 @@ RUN apt-get update && \
 
 # Install Python dependencies + Gunicorn/WhiteNoise
 COPY dokuly-src/requirements.txt /dokuly_image/requirements.txt
-RUN sed -i 's/^numpy==1[.]24[.]1$/numpy==1.26.4/' /dokuly_image/requirements.txt && \
-    pip install --no-cache-dir -r /dokuly_image/requirements.txt gunicorn whitenoise
+RUN pip install --no-cache-dir -r /dokuly_image/requirements.txt gunicorn whitenoise
 
 # Copy the Dokuly backend source code
 COPY dokuly-src/dokuly /dokuly_image/dokuly
