@@ -4,12 +4,9 @@ on:
   workflow_dispatch: # Allows manual runs from the GitHub Actions tab
     inputs:
       dokuly_ref:
-        description: 'Branch, tag, or commit SHA from Dokuly-PLM/dokuly'
-        required: false
-        default: 'master'
-  schedule:
-    # Optional: Automatically check and rebuild once a week (Mondays at 03:00 UTC)
-    - cron: '0 3 * * 1'
+        description: 'Tag from Dokuly-PLM/dokuly (for example, 1.0.0)'
+        required: true
+        default: '1.0.0'
 
 env:
   REGISTRY: ghcr.io
@@ -30,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Dokuly-PLM/dokuly
-          ref: ${{ github.event.inputs.dokuly_ref || 'master' }}
+          ref: ${{ github.event.inputs.dokuly_ref }}
           path: dokuly-src
 
       - name: Set up Docker Buildx
@@ -50,7 +47,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=latest
-            type=raw,value=${{ github.event.inputs.dokuly_ref || 'master' }}
+            type=raw,value=${{ github.event.inputs.dokuly_ref }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6

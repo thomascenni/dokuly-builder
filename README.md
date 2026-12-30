@@ -57,7 +57,7 @@ Dokuly will be available at `http://localhost:8080` (or behind your external rev
 
 ## Updating to a Newer Version
 
-1. Trigger the **Build Standalone Dokuly Image** workflow in the **Actions** tab of this repository (or wait for the weekly scheduled build).
+1. Trigger the **Build Standalone Dokuly Image** workflow in the **Actions** tab of this repository and enter the Dokuly PLM tag to build (for example, `1.0.0`).
 2. Pull the updated image and apply any new database migrations:
    ```bash
    docker compose pull
