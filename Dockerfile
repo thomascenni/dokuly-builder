@@ -9,7 +9,7 @@ COPY dokuly-src/ ./
 RUN bun run build
 
 # Stage 2: Build the Backend + Final Runtime Image
-FROM python:3.11-slim-bookworm
+FROM python:3.12-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
