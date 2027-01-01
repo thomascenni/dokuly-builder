@@ -6,7 +6,7 @@ on:
       dokuly_ref:
         description: 'Tag from Dokuly-PLM/dokuly (for example, 1.0.0)'
         required: true
-        default: '1.0.0'
+        default: '1.1.0'
 
 env:
   REGISTRY: ghcr.io
